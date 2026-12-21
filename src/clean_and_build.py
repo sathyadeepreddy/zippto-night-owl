@@ -105,6 +105,17 @@ def audit(db):
         """select count(*) store_nights,sum(fixed) fixed_cost,sum(unallocated) idle_cost from calendar""",
     ]:
         result.update(rows(db, query)[0])
+    result["promo_hours"] = rows(
+        db,
+        """
+        select h as hr, count(*) filter(hour(wall)=h) as raw_clock,
+               count(*) filter(hour(ist)=h) as ist_clock
+        from delivered cross join range(24) hours(h)
+        where promo_code='NIGHT15' group by h order by h""",
+    )
+    result["lag_6h"] = db.execute(
+        "select count(*) from delivered where posted=ist+interval '6 hours'"
+    ).fetchone()[0]
     result["copies"] = rows(
         db,
         """select systems, labels, count(*) pairs from

@@ -141,6 +141,129 @@
         "affected": 30,
         "extra_inr": "231.343200"
       }
+    ],
+    "lag_6h": 10005,
+    "promo_hours": [
+      {
+        "hr": 0,
+        "raw_clock": 1534,
+        "ist_clock": 2193
+      },
+      {
+        "hr": 1,
+        "raw_clock": 1161,
+        "ist_clock": 1616
+      },
+      {
+        "hr": 2,
+        "raw_clock": 687,
+        "ist_clock": 979
+      },
+      {
+        "hr": 3,
+        "raw_clock": 369,
+        "ist_clock": 529
+      },
+      {
+        "hr": 4,
+        "raw_clock": 0,
+        "ist_clock": 0
+      },
+      {
+        "hr": 5,
+        "raw_clock": 0,
+        "ist_clock": 0
+      },
+      {
+        "hr": 6,
+        "raw_clock": 0,
+        "ist_clock": 0
+      },
+      {
+        "hr": 7,
+        "raw_clock": 0,
+        "ist_clock": 0
+      },
+      {
+        "hr": 8,
+        "raw_clock": 0,
+        "ist_clock": 0
+      },
+      {
+        "hr": 9,
+        "raw_clock": 0,
+        "ist_clock": 0
+      },
+      {
+        "hr": 10,
+        "raw_clock": 0,
+        "ist_clock": 0
+      },
+      {
+        "hr": 11,
+        "raw_clock": 0,
+        "ist_clock": 0
+      },
+      {
+        "hr": 12,
+        "raw_clock": 0,
+        "ist_clock": 0
+      },
+      {
+        "hr": 13,
+        "raw_clock": 0,
+        "ist_clock": 0
+      },
+      {
+        "hr": 14,
+        "raw_clock": 0,
+        "ist_clock": 0
+      },
+      {
+        "hr": 15,
+        "raw_clock": 0,
+        "ist_clock": 0
+      },
+      {
+        "hr": 16,
+        "raw_clock": 0,
+        "ist_clock": 0
+      },
+      {
+        "hr": 17,
+        "raw_clock": 0,
+        "ist_clock": 0
+      },
+      {
+        "hr": 18,
+        "raw_clock": 325,
+        "ist_clock": 0
+      },
+      {
+        "hr": 19,
+        "raw_clock": 559,
+        "ist_clock": 0
+      },
+      {
+        "hr": 20,
+        "raw_clock": 370,
+        "ist_clock": 0
+      },
+      {
+        "hr": 21,
+        "raw_clock": 235,
+        "ist_clock": 0
+      },
+      {
+        "hr": 22,
+        "raw_clock": 77,
+        "ist_clock": 0
+      },
+      {
+        "hr": 23,
+        "raw_clock": 0,
+        "ist_clock": 0
+      }
     ]
   },
   "answers": {
