@@ -217,8 +217,11 @@ def test_synthetic():
         c.execute(sql.split("CREATE OR REPLACE TEMP TABLE stamped")[0])
         c.execute("delete from raw")
         c.execute(
+            "insert into people values ('fixture', 42001, 'Bengaluru', 'control', 100)"
+        )
+        c.execute(
             """insert into raw (seq,order_id,customer_id,store_id,created_at,source_system,status,is_test,gmv,discount,delivery_fee)
-  select i,id,'C000000','SBEN00',stamp,'app',kind,false,value,0,0 from (values
+  select i,id,'fixture','SBEN00',stamp,'app',kind,false,value,0,0 from (values
   (1,'a','2026-09-27 23:59:59','DELIVERED',100),
   (2,'a-R','2026-09-28 05:59:59','REFUNDED',-20),
   (3,'b','2026-09-28 00:00:00','DELIVERED',100),
@@ -243,6 +246,31 @@ def test_synthetic():
         assert c.execute(
             "select sum(unallocated)+(select sum(fixed/nullif(store_orders,0)) from facts) from calendar"
         ).fetchone() == (2060800,)
+
+        c.execute("create view store_nights as from calendar")
+        c.execute("create view users as from people")
+        view = sql[
+            sql.index("CREATE OR REPLACE VIEW orders") : sql.index(
+                "CREATE OR REPLACE TABLE audit"
+            )
+        ]
+        c.execute(view.replace("'data/processed/deliveries.parquet'", "facts"))
+        c.execute((SQL / "03_unit_economics.sql").read_text(encoding="utf8"))
+        assert c.execute(
+            "select store_cost from economics where period='Night' and grain='period'"
+        ).fetchone() == (2060800,)
+        assert c.execute(
+            "select count(*) from calendar where unallocated=2300"
+        ).fetchone() == (895,)
+        q6 = c.execute(questions()[5][2]).fetchall()
+        assert q6[0] == ("Night", -1030443, -1030443, -1030443)
+        assert q6[1] == ("Day", -27, -27, -27)
+        assert c.execute(questions()[6][2]).fetchone() == (
+            "Bengaluru",
+            -257643,
+            -257643,
+            -257643,
+        )
 
 
 def answers(d, a):
@@ -443,3 +471,21 @@ def test_spine_has_every_date(db):
     assert db.execute(
         "select store_cost from economics where period='Night' and grain='period'"
     ).fetchone() == (2060800,)
+
+
+def test_documented_queries():
+    import re
+
+    text = (SQL.parent / "docs/answers.md").read_text(encoding="utf8")
+    assert re.findall(r"```sql\n([^;]+);\n```", text) == [q for _, _, q in questions()]
+
+
+def test_processed_schema(db):
+    for name in ["orders", "users", "store_nights"]:
+        fields = {r[0] for r in db.execute("describe " + name).fetchall()}
+        assert fields.isdisjoint(
+            {"customer_id", "order_id", "rider_id", "created_at", "signup_date"}
+        )
+    assert db.execute(
+        "select count(*) from orders where night and delivery_fee<>if(arm='control',25,0)"
+    ).fetchone() == (0,)
