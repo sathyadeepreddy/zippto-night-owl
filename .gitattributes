@@ -1,0 +1,3 @@
+*.pdf binary
+*.duckdb binary
+*.parquet binary

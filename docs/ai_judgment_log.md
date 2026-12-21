@@ -30,3 +30,11 @@ Separate balance checks understated the joint signal. A covariance-aware ten-con
 The first weekly lift query crossed all assignees with eight weeks and joined orders through an OR condition. It hit the five-second interrupt. Counting night trips by week and dividing by fixed assignment totals removed that join. All eight lifts agree with the customer-level experiment output. People with zero orders remain in the denominator.
 
 An early question parser treated “by day of week” as a daytime filter. The corrected query groups by local weekday and keeps the selected hours. A regression test checks Wednesday’s 4,308 night orders. The interface declines combined groupings it cannot represent. The optional external classifier was left off during validation.
+
+## Final checks
+
+The Community Cloud environment selected Python 3.14.11. The initial deployment started compiling pandas 2.2.3. A smaller app dependency file pins pandas 2.3.3, which ships a compatible wheel. The public app loaded after a reboot. In a separate browser, the filtered Bengaluru slice showed ₹272,754.76 of staffing cost, Q12 returned both arm frequencies, and a write request was refused. Browser review also replaced internal column names and missing-value labels.
+
+A repeat run differed by ₹0.00000001 on the midnight-hour allocation. Summing exact fractions of ₹2,300 by store-night size confirmed ₹860,804.01272820 to eight decimals. The economics view now accumulates decimal shares before rounding. The strict comparison remains in place.
+
+The first report test looked for a negative number where the memo expressed a decrease in words. The memo now gives signed per-user effects. The report suite checks the published SQL, all twelve answer rows, scenario amounts, PDF links and the identical memo on page two.

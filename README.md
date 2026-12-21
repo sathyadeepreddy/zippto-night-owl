@@ -4,9 +4,9 @@
 
 Punnam Satyadeep Reddy · India AI Open · Data Analyst (Gen AI) · v1.1
 
-**Live dashboard** · Public Streamlit URL pending deployment. [App source](app/dashboard.py)
+**[Live dashboard](https://zippto-night-owl-axfyjate6limkmrc3cee7j.streamlit.app/)** · **[One-page CFO memo](https://github.com/sathyadeepreddy/zippto-night-owl/blob/main/reports/cfo_memo_1page.pdf)** · **[Full report](https://github.com/sathyadeepreddy/zippto-night-owl/blob/main/reports/zippto_night_owl_report.pdf)**
 
-**Keep the ₹25 fee.** Waiving it raised night frequency by 14.85% but reduced eight-week variable contribution by ₹12.48 per assigned customer at night and ₹7.47 across all hours. A paid Bengaluru pilot is worth testing. The paid scenario still loses money across all four cities.
+**Keep the ₹25 fee.** Waiving it raised night frequency by 14.85% but reduced eight-week variable contribution by ₹12.48 per assigned customer at night and ₹7.47 across all hours. A paid Bengaluru pilot is worth testing. The network still loses ₹214,831 over four weeks in the paid scenario. Bengaluru alone has a positive point estimate, +₹29,328, with a 95% range of −₹3,600 to +₹62,256.
 
 [Fee experiment and daytime effects](docs/experiment.md) · [Demand forecast](docs/forecast.md) · [Statistical tables and intervals](docs/estimates.md)
 
@@ -23,7 +23,7 @@ Punnam Satyadeep Reddy · India AI Open · Data Analyst (Gen AI) · v1.1
 | Refund before applying 22% | −₹24.36 | ₹94.88 |
 | Entire refund charged | −₹34.44 | ₹86.76 |
 
-All hours use IST. Night is 00:00 inclusive to 04:00 exclusive. The delivery promise was 15 minutes at night and 10 during the day. A higher on-time share does not mean a faster trip.
+All hours use IST. Night is 00:00 inclusive to 04:00 exclusive. The delivery promise was 15 minutes at night and 10 during the day. Only 28.35% of night deliveries met the ten-minute standard.
 
 ## Run with the published data
 
@@ -40,7 +40,14 @@ Activate with `.venv\Scripts\Activate.ps1` in Windows PowerShell or `source .ven
 ```bash
 python -m pip install -r requirements.txt
 python src/run_notebook.py
+python src/build_reports.py
 ```
+
+The PDF builder uses the published data, the answer table, the SQL source and fonts bundled with Matplotlib. It dates the memo in IST. Set the environment variable `REPORT_DATE=2026-12-21` to reproduce the published date. The 23 November to 20 December outlook is a forecast from the 22 November cutoff. No later actual orders were supplied.
+
+## Verification
+
+The release passed 87 tests, including 42 reconciliation checks, 41 dashboard checks and four report checks. Run `python -m pytest tests/test_dashboard.py tests/test_reports.py -q` without the original data. The full suite uses the local v1.1 inputs below.
 
 ## Explore the dashboard
 
@@ -51,7 +58,7 @@ python -m streamlit run app/dashboard.py
 python -m pytest tests/test_dashboard.py -q
 ```
 
-On Streamlit Community Cloud, use `sathyadeepreddy/zippto-night-owl`, branch `main`, entry point `app/dashboard.py`, Python 3.12 and empty secrets. Keep the app public.
+On Streamlit Community Cloud, use `sathyadeepreddy/zippto-night-owl`, branch `main`, entry point `app/dashboard.py`, and empty secrets. Cloud uses Python 3.14.11 and [app/requirements.txt](app/requirements.txt). The root requirements reproduce the analysis on Python 3.12.
 
 - **Overview** opens on weeks 9–16 across all hours. Select Night 00–04 to see 29,343 orders, −₹21.52 per delivery and 80.31% on time. AOV uses gross GMV. Net GMV subtracts linked refunds. Repeat is the share of buyers placing at least two orders within the selection.
 - **City & store economics** separates filtered contribution from demand per open night. Each order keeps the fraction of ₹2,300 calculated across the whole store-night. Empty shifts enter full-night, all-arm totals separately. The density comparison uses the selected cities and weeks with all four hours and both groups. Break-even uses the historical city mix or the indicated fee regime.
@@ -72,6 +79,7 @@ python src/experiment_and_bonus.py
 python src/render_tables.py
 python -m pytest -q
 python src/run_notebook.py
+python src/build_reports.py
 ```
 
 The reconciliation suite requires the original local inputs. They compare all 12 SQL answers with a separate Pandas calculation in integer paise. Counts and monetary totals are exact. Ratios and allocated margins are compared for equality at eight decimal places. Display tables round to two decimals except where extra precision matters.
@@ -92,6 +100,8 @@ The reconciliation suite requires the original local inputs. They compare all 12
 | [data/processed](data/processed) | DuckDB, Parquet and JSON. A project-specific buyer number joins trips and assignments. Original customer, order and rider IDs are omitted. |
 | [tests/test_reconciliation.py](tests/test_reconciliation.py) | Independent calculations, clock cutoffs, refund links and cost conservation |
 | [reports/figures](reports/figures) | Ten charts generated from the notebook |
+| [src/build_reports.py](src/build_reports.py) | Build both PDFs with vector charts and an appendix drawn from the original SQL |
+| [tests/test_reports.py](tests/test_reports.py) | Check answer text, scenario values, links and memo pagination |
 | [app/dashboard.py](app/dashboard.py) | Navigation, filter state and scope badges |
 | [app/ledger.py](app/ledger.py) · [app/assistant.py](app/assistant.py) | Cached aggregates, read-only SQL and supported questions |
 | [tests/test_dashboard.py](tests/test_dashboard.py) | AppTest navigation, accounting, answer and query safety checks |
