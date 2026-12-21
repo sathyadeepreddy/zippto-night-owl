@@ -489,3 +489,84 @@ def test_processed_schema(db):
     assert db.execute(
         "select count(*) from orders where night and delivery_fee<>if(arm='control',25,0)"
     ).fetchone() == (0,)
+
+
+@pytest.fixture(scope="session")
+def study():
+    return json.loads((OUT / "experiment_summary.json").read_text())
+
+
+def test_user_panel_join(db):
+    from src.experiment_and_bonus import panel
+
+    users, frames = panel(db)
+    assert len(users) == users.buyer.nunique() == 42000
+    assert len(frames) == 24
+    assert sum(x.trips.sum() for x in frames.values()) == 316981
+    assert sum(x.trips.sum() for (night, _), x in frames.items() if night) == 29343
+    assert sum(x.allocated.sum() for x in frames.values()) == pytest.approx(
+        2060800, abs=1e-7
+    )
+
+
+def test_arm_and_weekly(study):
+    u = pd.read_parquet(OUT / "users.parquet")
+    a = pd.read_parquet(OUT / "deliveries.parquet").merge(
+        u, on=["buyer", "arm", "city"], validate="many_to_one"
+    )
+    assert len(a) == 316981
+    a = a[a.hr < 4].copy()
+    assert len(a) == 29343
+    a["v"] = (
+        0.22 * (a.gmv.astype(float) - a.discount.astype(float))
+        + a.delivery_fee.astype(float)
+        - 65
+    )
+    a["charge"] = 2300 / a.groupby(["store_id", "service_date"]).buyer.transform("size")
+    weekly = pd.read_parquet(OUT / "weekly_experiment.parquet")
+    for arm, col in [("control", "control"), ("free_delivery", "free")]:
+        n = u.arm.eq(arm).sum()
+        group = a[a.arm == arm]
+        for w in range(9):
+            slice_ = group if w == 0 else group[group.wk == w]
+            expected = dict(
+                trips=len(slice_) / n,
+                conversion_pct=100 * slice_.buyer.nunique() / n,
+                variable=slice_.v.sum() / n,
+                aov=slice_.gmv.astype(float).mean(),
+            )
+            if w == 0:
+                expected.update(
+                    cm=(group.v - group.charge).sum() / n,
+                    gross=group.gmv.astype(float).sum() / n,
+                )
+            for k, val in expected.items():
+                actual = (
+                    study["outcomes"][k][col]
+                    if not w
+                    else weekly.query("week==@w and metric==@k")[col].item()
+                )
+                assert round(actual, 8) == round(val, 8)
+    assert round(a.charge.sum(), 8) == 2060800
+    assert round(study["outcomes"]["trips"]["lift"], 2) == 14.85
+
+
+def test_halo_and_bridge(db, study):
+    checks = db.execute(
+        (SQL / "05_halo_and_backtest_checks.sql").read_text().split(";")[0]
+    ).df()
+    halo = pd.read_parquet(OUT / "halo_summary.parquet")
+    trips = halo.query("source=='assignment' and metric=='trips'").set_index("window")
+    for k, f in enumerate(["control", "free"]):
+        assert round(checks.day_change[k], 8) == round(trips.loc["change", f], 8)
+        assert round(checks.variable_per_user[k], 8) == round(
+            study["outcomes"]["all_variable"][f], 8
+        )
+    for b in study["bridge"].values():
+        assert b["impact"] == pytest.approx(
+            b["incremental"] + b["fee"] + b["mix"], abs=1e-6
+        )
+        assert b["impact"] == pytest.approx(21098 * b["per_user"]["delta"], abs=1e-6)
+    assert study["resamples"] == 10000
+    assert len(study["interactions"]) == 9
+    assert all(0 <= x["q"] <= 1 for x in study["subgroups"])
