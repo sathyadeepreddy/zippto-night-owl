@@ -264,7 +264,8 @@
         "raw_clock": 0,
         "ist_clock": 0
       }
-    ]
+    ],
+    "night_10m": 8319
   },
   "answers": {
     "1": [

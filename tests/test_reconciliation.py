@@ -644,3 +644,8 @@ def test_interval_and_late_windows(study):
         for b in value["bridge"].values():
             assert b["impact"] == pytest.approx(b["incremental"]+b["fee"]+b["mix"])
         assert round(value["bridge"]["base"]["impact"]) == {"W8":-45779,"W5–W8":-153561}[key]
+
+
+def test_common_promise(panel):
+    a = json.loads((OUT / "metrics_snapshot.json").read_text())["audit"]
+    assert (panel.night & (panel.delivered_minutes <= 10)).sum() == a["night_10m"] == 8319

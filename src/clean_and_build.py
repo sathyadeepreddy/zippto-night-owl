@@ -113,6 +113,9 @@ def audit(db):
         from delivered cross join range(24) hours(h)
         where promo_code='NIGHT15' group by h order by h""",
     )
+    result["night_10m"] = db.execute(
+        "select count(*) from delivered where night and delivered_minutes<=10"
+    ).fetchone()[0]
     result["lag_6h"] = db.execute(
         "select count(*) from delivered where posted=ist+interval '6 hours'"
     ).fetchone()[0]
