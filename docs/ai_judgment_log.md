@@ -18,3 +18,9 @@ These checks establish agreement between implementations under the documented as
 - A two-term bridge using just incremental trips and lost fees missed ₹3,745.99 under the base formula. The fee-exclusive contribution per order differs between arms. Including this mix term reconciles the bridge to the direct customer-level estimate. The test checks all three bases.
 - The first halo reconciliation test requested the internal all_hours name instead of the SQL result variable_per_user. The corrected test compares both arms against the actual output. The calculation itself did not change.
 - The joint pre-period check and linear slope test gave different signals. Both appear in the experiment note. The preferred estimate uses assignment and the post-period outcome. A regression using only baseline controls checks the sensitivity.
+
+## Interval calibration and balance
+
+The initial empirical 95% radius used the maximum of just 15 overlapping 28-day errors. The network radius barely moved from 80% to 95%. The updated calculation uses normal multipliers on the horizon-specific rolling RMSE and retains both empirical radii in the period file. P&L ranges now propagate the change. A paid Bengaluru result can fall below zero. These are planning ranges without independent coverage validation.
+
+Separate balance checks understated the joint signal. A covariance-aware ten-contrast test gives p = 0.000740. Adjusted night and all-hour estimates retain the direction of the unadjusted effects.

@@ -629,3 +629,18 @@ def test_forecast_horizons(db):
                 [city, regime],
             ).fetchone()[0]
             assert sub[cm].item() == pytest.approx(sub[field].item() * v - 112 * 2300)
+
+
+def test_interval_and_late_windows(study):
+    from scipy.stats import norm
+    p = pd.read_parquet(OUT / "forecast_period.parquet")
+    assert (p.calibration_n == 15).all()
+    for name in ["orders", "paid_orders", "cm", "paid_cm"]:
+        ratio = (p[name+"_high95"]-p[name]) / (p[name+"_high80"]-p[name])
+        np.testing.assert_allclose(ratio, norm.ppf(.975)/norm.ppf(.9))
+    assert study["balance"]["omnibus"]["df"] == 10
+    assert 0.00073 < study["balance"]["omnibus"]["p"] < 0.00075
+    for key, value in study["late_bridges"].items():
+        for b in value["bridge"].values():
+            assert b["impact"] == pytest.approx(b["incremental"]+b["fee"]+b["mix"])
+        assert round(value["bridge"]["base"]["impact"]) == {"W8":-45779,"W5–W8":-153561}[key]

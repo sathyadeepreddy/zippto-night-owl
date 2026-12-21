@@ -1,6 +1,7 @@
 from pathlib import Path
 import numpy as np
 import pandas as pd
+from scipy.stats import norm
 
 ROOT = Path(__file__).resolve().parents[1]
 OUT = ROOT / "data/processed"
@@ -116,7 +117,8 @@ def residuals(hist, best):
 
 
 def interval(errors, coverage):
-    return np.quantile(np.abs(errors), coverage, axis=0, method="higher")
+    # Overlapping forecast errors are not independent draws for a t interval.
+    return norm.ppf((1 + coverage) / 2) * np.sqrt(np.mean(np.square(errors), axis=0))
 
 
 def assumptions(db, hist):
@@ -184,6 +186,13 @@ def forecast(db):
                 rows[name] = with_network(value)
                 for level in [80, 95]:
                     radius = interval(with_network(err), level / 100)
+                    if size == 28:
+                        rows[f"{name}_empirical_radius{level}"] = np.quantile(
+                            np.abs(with_network(err)),
+                            level / 100,
+                            axis=0,
+                            method="higher",
+                        )
                     lower = rows[name] - radius
                     rows[f"{name}_low{level}"] = (
                         lower.clip(lower=0) if "orders" in name else lower

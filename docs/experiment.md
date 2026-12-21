@@ -12,6 +12,8 @@ The split passes a Pearson χ² check against 21,000 per arm (χ² = 0.915, 1 df
 
 ![Balance across arms](../reports/figures/05_balance.png)
 
+A joint Wald test of ten baseline contrasts gives χ² = 30.389 (10 df, p = 0.000740). It combines three independent city shares, tenure, activity, trips, spend, AOV, refund share and timeliness using customer influence covariances. The realised arms differ jointly even though individual imbalances are small. This warrants checking assignment implementation and adjustment. It alone cannot establish a randomisation failure. The baseline-adjusted HC3 estimates are +0.09689 night orders per user (95% CI +0.06725 to +0.12654), −₹12.49 night variable contribution (−₹14.17 to −₹10.81) and −₹7.13 across all hours (−₹12.31 to −₹1.95).
+
 ## What changed?
 
 | Per assigned customer | Paid | Free | Difference | 95% interval |
@@ -57,6 +59,15 @@ A 10,000-draw customer bootstrap puts extra orders at 0.0665 to 0.1262 and the n
 The weekly free-minus-paid order gap decreased by 0.00337 per customer per week (95% CI −0.00425 to −0.00250, p < 0.001). The treatment-by-week slope equals the difference in mean customer slopes for this balanced eight-week panel. Taking one slope per customer preserves within-customer dependence.
 
 Among buyers from weeks 1–2, 2,266 of 2,872 free buyers (78.90%) and 1,855 of 2,361 paid buyers (78.57%) returned in weeks 5–8. The 0.33-point difference has a 95% interval of −1.90 to +2.56 points. The offer could influence membership in this cohort. There is no unexposed follow-up period to measure lasting habit.
+
+### The final weeks
+
+| Window | Order lift | Incremental CM | Lost fees | Mix | Net impact |
+|---|---:|---:|---:|---:|---:|
+| Weeks 5–8 | +7.46% | +₹19,245 | −₹172,856 | +₹50 | −₹153,561 |
+| Week 8 alone | −0.03% | −₹19 | −₹44,438 | −₹1,322 | −₹45,779 |
+
+The late windows overlap. W8 is a single observation of late behaviour and cannot establish a permanent steady state.
 
 ## Which customers responded?
 

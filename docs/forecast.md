@@ -28,12 +28,12 @@ The network sum has daily MAE 16.66 orders, RMSE 21.18, WAPE 3.26% and MAPE 3.29
 
 | Week starting | Bengaluru | Gurugram | Hyderabad | Mumbai | Network | 80% range | 95% range |
 |---|---:|---:|---:|---:|---:|---:|---:|
-| 23 Nov | 1,223 | 619 | 584 | 1,111 | 3,537 | 3,419–3,656 | 3,331–3,744 |
-| 30 Nov | 1,223 | 619 | 582 | 1,111 | 3,535 | 3,318–3,752 | 3,275–3,795 |
-| 7 Dec | 1,223 | 619 | 581 | 1,111 | 3,534 | 3,349–3,720 | 3,295–3,774 |
-| 14 Dec | 1,223 | 619 | 581 | 1,111 | 3,534 | 3,336–3,733 | 3,320–3,749 |
+| 23 Nov | 1,223 | 619 | 584 | 1,111 | 3,537 | 3,417–3,658 | 3,353–3,722 |
+| 30 Nov | 1,223 | 619 | 582 | 1,111 | 3,535 | 3,357–3,713 | 3,263–3,807 |
+| 7 Dec | 1,223 | 619 | 581 | 1,111 | 3,534 | 3,372–3,697 | 3,286–3,783 |
+| 14 Dec | 1,223 | 619 | 581 | 1,111 | 3,534 | 3,339–3,729 | 3,236–3,833 |
 
-Summing unrounded forecasts gives 14,141.1 for the full period. The central 80% planning range is 13,313–14,970 and the 95% range is 13,297–14,985. Rounding each week first changes the sum.
+Summing unrounded forecasts gives 14,141.1 for the full period. The central 80% planning range is 13,378–14,905 and the 95% range is 12,973–15,309. Rounding each week first changes the sum.
 
 ## Scenario economics
 
@@ -48,18 +48,18 @@ Current mix uses each city’s observed variable contribution and projected volu
 
 | City | Current CM (95% range), ₹ | Paid CM (95% range), ₹ |
 |---|---:|---:|
-| Bengaluru | −15,971 (−36,815 to +4,873) | +29,328 (+4,576 to +54,079) |
-| Gurugram | −139,533 (−147,734 to −131,331) | −121,159 (−130,637 to −111,681) |
-| Hyderabad | −141,948 (−152,060 to −131,836) | −117,546 (−129,791 to −105,300) |
-| Mumbai | −44,251 (−54,477 to −34,025) | −5,454 (−17,540 to +6,631) |
-| Network | −341,703 (−382,870 to −300,537) | −214,831 (−263,640 to −166,022) |
+| Bengaluru | −15,971 (−43,700 to +11,758) | +29,328 (−3,600 to +62,256) |
+| Gurugram | −139,533 (−149,464 to −129,602) | −121,159 (−132,635 to −109,682) |
+| Hyderabad | −141,948 (−154,290 to −129,607) | −117,546 (−132,492 to −102,600) |
+| Mumbai | −44,251 (−56,874 to −31,628) | −5,454 (−20,373 to +9,464) |
+| Network | −341,703 (−398,835 to −284,571) | −214,831 (−282,600 to −147,062) |
 
 Bengaluru warrants a paid test. Mumbai is near the boundary. In Gurugram and Hyderabad, pricing alone is unlikely to fix low volume. Confirm how much of the staffing bill is avoidable before shortening hours.
 
 ## What the ranges mean
 
-For each selected model, refit at daily rolling origins after at least 14 observations. Collect signed errors by forecast horizon. Pool daily errors within each lead week. Use whole seven-day errors for weekly totals and intact 28-day errors for the full period. Sum contemporaneous city errors before calibrating network ranges so offsetting errors survive. The radius uses the higher empirical 80th or 95th percentile of absolute errors. Interval endpoints across weeks or cities should not be added.
+For each selected model, refit at daily rolling origins after at least 14 observations. Collect signed errors by forecast horizon. Pool daily errors within each lead week. Use whole seven-day errors for weekly totals and intact 28-day errors for the full period. Sum contemporaneous city errors before calibrating network ranges so offsetting errors survive. The radius uses the root mean squared error for the relevant horizon multiplied by 1.28155 or 1.95996. This approximates errors with a zero-centred normal distribution and incorporates squared bias in the scale. Interval endpoints across weeks or cities should not be added.
 
-There are only 15 overlapping 28-day error windows. The 95% radius at that horizon is the maximum observed absolute error. These are approximate empirical prediction intervals. Independent coverage has not been established. The same short history informed model selection. The ranges propagate demand error only and hold margins, price response, staffing and the four-store footprint fixed. They omit weather, holidays, promotions, competitor response and any new pricing regime. The trial-wide paid-to-pooled ratio could overstate the demand loss if the waiver’s effect continues to fade.
+There are only 15 overlapping 28-day error windows. The original empirical 95% radius hit the maximum absolute error. The old 80% and 95% network ranges were 13,313–14,970 and 13,297–14,985. The period file retains those empirical radii. The updated normal approximation can extend beyond observed extrema. Overlap reduces effective information and the shape of the tails is uncertain. Independent coverage has not been established. The same short history informed model selection. The ranges propagate demand error only and hold margins, price response, staffing and the four-store footprint fixed. They omit weather, holidays, promotions, competitor response and any new pricing regime. The trial-wide paid-to-pooled ratio could overstate the demand loss if the waiver’s effect continues to fade.
 
 [Daily and weekly results](estimates.md#demand--daily) · [Model scores](estimates.md#forecast-validation) · [Daily forecast file](../data/processed/forecast_daily.parquet) · [Rolling predictions](../data/processed/forecast_backtest.parquet)

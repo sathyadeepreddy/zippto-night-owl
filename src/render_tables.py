@@ -255,6 +255,7 @@ for key, g in frame("halo_summary").groupby("source"):
         ),
     )
 heading("Forecast validation")
+lines.extend(["Mean7 repeats the trailing seven-day daily average at every future date. That gives identical weekly totals of 1,223 in Bengaluru, 1,111 in Mumbai and 619 in Gurugram. Intervals use a normal approximation with rolling forecast RMSE.", ""])
 table(
     ["City", "Model", "Daily MAE", "RMSE", "WAPE %", "MAPE %"],
     [

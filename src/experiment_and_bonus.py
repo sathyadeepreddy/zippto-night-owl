@@ -162,7 +162,39 @@ def balance(u, g, pre):
     metrics["tenure_days"] = effect(g, u.tenure)
     for city in sorted(u.city.unique()):
         metrics[city] = effect(g, u.city == city, kind="binary", scale=100)
-    return dict(srm=[chi, p], city=[city_chi, pc, df], metrics=metrics)
+    # Customer influence vectors preserve covariance between the three ratios and levels.
+    base = pd.concat(
+        [
+            pd.get_dummies(u.city, drop_first=True, dtype=float),
+            u.tenure,
+            pre[["converted", "trips", "gross"]],
+        ],
+        axis=1,
+    )
+    means = []
+    covs = []
+    for m in (~g, g):
+        x = pre[m]
+        parts = [base[m].to_numpy()]
+        mu = list(base[m].mean())
+        for y, w in [(x.gross, x.trips), (x.refunds, x.gross), (x.timely, x.trips)]:
+            theta = y.sum() / w.sum()
+            parts.append((y - theta * w) / w.mean())
+            mu.append(theta)
+        means.append(np.asarray(mu))
+        covs.append(np.cov(np.column_stack(parts), rowvar=False) / len(x))
+    delta = means[1] - means[0]
+    cov = sum(covs)
+    scaled = cov / np.outer(np.sqrt(cov.diagonal()), np.sqrt(cov.diagonal()))
+    z = delta / np.sqrt(cov.diagonal())
+    rank = int(np.linalg.matrix_rank(scaled))
+    wald = z @ np.linalg.pinv(scaled) @ z
+    return dict(
+        srm=[chi, p],
+        city=[city_chi, pc, df],
+        metrics=metrics,
+        omnibus=dict(chi2=wald, df=rank, p=stats.chi2.sf(wald, rank)),
+    )
 
 
 def bridge(g, x):
@@ -358,6 +390,13 @@ def experiment(db):
         outcomes=results,
         skew=skew,
         bridge=bridge(g, x),
+        late_bridges={
+            key: dict(bridge=bridge(g, y), frequency=effect(g, y.trips))
+            for key, y in [
+                ("W5–W8", total(frames, True, range(5, 9))),
+                ("W8", frames[True, 8]),
+            ]
+        },
         bootstrap=boot,
         trend=trend(g, np.column_stack(history)),
         retention=retention,
@@ -380,6 +419,7 @@ if __name__ == "__main__":
     os.chdir(ROOT)
     with duckdb.connect(str(OUT / "night_owl.duckdb"), read_only=True) as db:
         from forecast import forecast
+
         result = experiment(db)
         result["forecast"] = forecast(db)
         save(result)
