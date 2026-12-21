@@ -9,6 +9,10 @@ from app.visuals import TEAL, NAVY, AMBER, section, table, chart
 
 def results(d, key):
     display = d.copy()
+    if key == "Q12":
+        for k in ("orders_per_user", "orders_per_buyer"):
+            display[k] = d[k].map("{:.8f}".format)
+        display["lift_pct"] = d["lift_pct"].map("{:.2f}%".format)
     if key.startswith("answer"):
         for k in d:
             if (

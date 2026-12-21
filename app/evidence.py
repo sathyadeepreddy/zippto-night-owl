@@ -123,7 +123,7 @@ def experiment():
     )
     section(
         "Randomisation checks",
-        f"Sample ratio test p = {b['srm'][1]:.3f}  ·  Baseline Wald χ²(10) = {b['omnibus']['chi2']:.2f}, p = {b['omnibus']['p']:.5f}",
+        f"Sample ratio test p = {b['srm'][1]:.3f}  ·  Baseline Wald χ²(10) = {b['omnibus']['chi2']:.2f}, p = {b['omnibus']['p']:.6f}",
     )
     left, right = st.columns(2)
     with left:

@@ -39,7 +39,7 @@ def overview(s):
         ]
     )
     st.caption(
-        "Contribution margin (CM) includes each delivery’s original share of staffing. Repeat is the share of buyers with at least two deliveries in view. The longer night promise makes the two service rates hard to compare."
+        f"Allocated night store cost {money(r.store_cost)} · CM includes each delivery’s original share of staffing. Repeat is the share of buyers with at least two deliveries in view. The longer night promise makes the two service rates hard to compare."
     )
     section(
         "Weekly performance",
