@@ -5,7 +5,7 @@
 Punnam Satyadeep Reddy · India AI Open · Data Analyst (Gen AI) · v1.1
 Phase 1 covers cleaning, unit economics and the 12 official questions. The experiment readout and dashboard are pending.
 
-[Answer table and SQL](docs/answers.md) · [Audit](docs/audit.md) · [Cost ledger](docs/economics.md) · [Executed notebook](notebooks/zippto_night_owl_analysis.ipynb) · [AI judgment](docs/ai_judgment_log.md) · [Walkthrough](docs/walkthrough_prep.md)
+[Answer table and SQL](docs/answers.md) · [Audit](docs/audit.md) · [Cost ledger](docs/economics.md) · [Executed notebook](notebooks/zippto_night_owl_analysis.ipynb) · [AI judgment](docs/ai_judgment_log.md)
 
 ![Actual orders and break-even by city](reports/figures/04_breakeven.png)
 
