@@ -1,0 +1,13 @@
+# AI judgment log
+
+AI assisted with the draft pipeline, SQL, tests, notebook and wording. The checks below show where the calculations changed and how to reproduce them.
+
+| Check | What went wrong or needed judgment | Evidence and correction |
+|---|---|---|
+| Event identity | The initial exact-row check caught 1,133 copies. | Grouping by complete event ID found 2,569 more. Compare economic fields after correcting both clock and city. See test_duplicate_equivalence and the conflicting-copies assertion. |
+| Metric definitions | The preliminary analysis used net AOV and netted refunds before applying 22%. | Q4 asks for GMV. The cost sheet applies 22% to GMV less discounts. Night AOV changes from ₹462.16 to ₹475.08. The base margin is −₹21.52 per trip. Keep −₹24.36 and −₹34.44 as sensitivities. |
+| Currency precision | The initial floating-point comparison counted 277 trips below the discount. | ₹245.66 less ₹208.81 equals ₹36.85. ₹258.71 less ₹219.90 equals ₹38.81. Both equal the recorded discount. Integer paise and DuckDB decimals agree on 275 strictly negative bases. test_refund_precision reproduces both results. |
+| Fixed cost | A direct floating-point sum returned ₹2,060,799.999999941 for a ₹2,060,800 bill. | Q6 and Q7 take the bill from the calendar. Grouped slices use compensated summation. Each store-night reconciles after splitting by arm and hour. |
+| Execution | The notebook kernel could not open a network socket in the build environment. | The runner executes each cell in order in a fresh IPython process, captures rich output and validates the notebook. The final cell reruns the 12 queries against the snapshot. |
+
+These checks establish agreement between implementations under the documented assumptions. They do not establish the organiser’s private answer key or the causal effect of launching the service.
