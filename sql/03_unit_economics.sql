@@ -22,7 +22,7 @@ WITH ledger AS (
            sum(discount) AS discounts, sum(goods) AS goods_margin,
            sum(delivery_fee) AS fees, sum(revenue) AS net_revenue,
            sum(rider) AS rider_cost, sum(pack) AS packaging,
-           sum(variable_cm) AS variable_total, round(fsum(charge),8) AS store_cost,
+           sum(variable_cm) AS variable_total, round(sum(charge::DECIMAL(30,14)),8)::DOUBLE AS store_cost,
            sum(reversal) AS goods_reversal
     FROM ledger
     GROUP BY GROUPING SETS ((period),(period,city),(period,hr),(period,band),
