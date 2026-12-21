@@ -24,3 +24,9 @@ These checks establish agreement between implementations under the documented as
 The initial empirical 95% radius used the maximum of just 15 overlapping 28-day errors. The network radius barely moved from 80% to 95%. The updated calculation uses normal multipliers on the horizon-specific rolling RMSE and retains both empirical radii in the period file. P&L ranges now propagate the change. A paid Bengaluru result can fall below zero. These are planning ranges without independent coverage validation.
 
 Separate balance checks understated the joint signal. A covariance-aware ten-contrast test gives p = 0.000740. Adjusted night and all-hour estimates retain the direction of the unadjusted effects.
+
+## Dashboard verification
+
+The first weekly lift query crossed all assignees with eight weeks and joined orders through an OR condition. It hit the five-second interrupt. Counting night trips by week and dividing by fixed assignment totals removed that join. All eight lifts agree with the customer-level experiment output. People with zero orders remain in the denominator.
+
+An early question parser treated “by day of week” as a daytime filter. The corrected query groups by local weekday and keeps the selected hours. A regression test checks Wednesday’s 4,308 night orders. The interface declines combined groupings it cannot represent. The optional external classifier was left off during validation.

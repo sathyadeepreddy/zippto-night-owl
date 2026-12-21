@@ -4,7 +4,7 @@
 
 Punnam Satyadeep Reddy · India AI Open · Data Analyst (Gen AI) · v1.1
 
-Phase 2 covers the fee experiment, daytime demand and four-week forecast. The dashboard is scheduled for Phase 3.
+**Live dashboard** · Public Streamlit URL pending deployment. [App source](app/dashboard.py)
 
 **Keep the ₹25 fee.** Waiving it raised night frequency by 14.85% but reduced eight-week variable contribution by ₹12.48 per assigned customer at night and ₹7.47 across all hours. A paid Bengaluru pilot is worth testing. The paid scenario still loses money across all four cities.
 
@@ -42,6 +42,26 @@ python -m pip install -r requirements.txt
 python src/run_notebook.py
 ```
 
+## Explore the dashboard
+
+Run from the repository root with Python 3.12. The app needs no raw files, sign-in or API key.
+
+```bash
+python -m streamlit run app/dashboard.py
+python -m pytest tests/test_dashboard.py -q
+```
+
+On Streamlit Community Cloud, use `sathyadeepreddy/zippto-night-owl`, branch `main`, entry point `app/dashboard.py`, Python 3.12 and empty secrets. Keep the app public.
+
+- **Overview** opens on weeks 9–16 across all hours. Select Night 00–04 to see 29,343 orders, −₹21.52 per delivery and 80.31% on time. AOV uses gross GMV. Net GMV subtracts linked refunds. Repeat is the share of buyers placing at least two orders within the selection.
+- **City & store economics** separates filtered contribution from demand per open night. Each order keeps the fraction of ₹2,300 calculated across the whole store-night. Empty shifts enter full-night, all-arm totals separately. The density comparison uses the selected cities and weeks with all four hours and both groups. Break-even uses the historical city mix or the indicated fee regime.
+- **Experiment & halo** keeps the entire assigned population. Compare the eight-week result with the final four weeks and week 8. The three windows overlap.
+- **4-week forecast** compares the current mix with a paid scenario. Both ranges describe modeled demand uncertainty. The paid Bengaluru estimate is positive but its 95% range crosses zero.
+- **Audit & answers** keeps official question scopes fixed. Expand a question to run the published SQL and download its result. The cleaning view includes the original and corrected NIGHT15 hour distributions.
+- **Ask the data** offers eight examples. Try “Night orders by weekday” or “Total night loss in Mumbai”. Ask for one grouping at a time. Delivery queries inherit the sidebar unless the prompt specifies a filter. Launch lift uses weeks 1–8 of the trial. Check the printed scope and SQL, especially for ambiguous phrasing.
+
+The question interface selects predefined queries with validated filters. DuckDB opens read-only. A parser checks for one SELECT statement, including WITH queries. Answers return at most 100 rows with a five-second interrupt. CSV exports preserve the underlying values. The optional intent classifier stays off by default. If configured privately under `intent_adapter` with `enabled`, `url` (HTTPS chat completions endpoint), `model` and `api_key`, it requires an additional opt-in before sending an unmatched prompt. It may choose a known metric only. SQL always comes from the local templates.
+
 ## Rebuild from v1.1
 
 Extract the organiser’s nine files directly into `data/raw/`. Keep their original names, including `questions.md`, which supplies the exact question text for the tests. The six CSV files are orders, customers, stores, riders, experiment_assignment and cost_rider_by_hour. Include cost_sheet.json. The input README is for reference.
@@ -54,7 +74,7 @@ python -m pytest -q
 python src/run_notebook.py
 ```
 
-The tests require the original local inputs. They compare all 12 SQL answers with a separate Pandas calculation in integer paise. Counts and monetary totals are exact. Ratios and allocated margins are compared for equality at eight decimal places. Display tables round to two decimals except where extra precision matters.
+The reconciliation suite requires the original local inputs. They compare all 12 SQL answers with a separate Pandas calculation in integer paise. Counts and monetary totals are exact. Ratios and allocated margins are compared for equality at eight decimal places. Display tables round to two decimals except where extra precision matters.
 
 ## Repository map
 
@@ -72,6 +92,8 @@ The tests require the original local inputs. They compare all 12 SQL answers wit
 | [data/processed](data/processed) | DuckDB, Parquet and JSON. A project-specific buyer number joins trips and assignments. Original customer, order and rider IDs are omitted. |
 | [tests/test_reconciliation.py](tests/test_reconciliation.py) | Independent calculations, clock cutoffs, refund links and cost conservation |
 | [reports/figures](reports/figures) | Ten charts generated from the notebook |
-| [app](app) | Reserved for the Phase 3 Streamlit entry point |
+| [app/dashboard.py](app/dashboard.py) | Navigation, filter state and scope badges |
+| [app/ledger.py](app/ledger.py) · [app/assistant.py](app/assistant.py) | Cached aggregates, read-only SQL and supported questions |
+| [tests/test_dashboard.py](tests/test_dashboard.py) | AppTest navigation, accounting, answer and query safety checks |
 
 Direct SQL users can run 01 then 03 in a writable DuckDB database from the root and execute 02. The Python build adds schema checks and the JSON export. Use read-only connections for the published catalog.
