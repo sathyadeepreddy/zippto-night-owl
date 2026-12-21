@@ -379,4 +379,7 @@ def save(result):
 if __name__ == "__main__":
     os.chdir(ROOT)
     with duckdb.connect(str(OUT / "night_owl.duckdb"), read_only=True) as db:
-        save(experiment(db))
+        from forecast import forecast
+        result = experiment(db)
+        result["forecast"] = forecast(db)
+        save(result)

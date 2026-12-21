@@ -570,3 +570,62 @@ def test_halo_and_bridge(db, study):
     assert study["resamples"] == 10000
     assert len(study["interactions"]) == 9
     assert all(0 <= x["q"] <= 1 for x in study["subgroups"])
+
+
+def test_origins_and_fit(db):
+    from src.forecast import history, predict, backtest, MODELS
+
+    h = history(db)
+    stored = pd.read_parquet(OUT / "forecast_backtest.parquet")
+    assert len(stored) == 4 * 21 * len(MODELS)
+    assert (stored.origin < stored.date).all()
+    assert stored.origin.nunique() == 3
+    for (city, origin, model), part in stored.groupby(["city", "origin", "model"]):
+        train = h.loc[:origin, city]
+        assert train.index[-1] + pd.Timedelta(days=1) == part.date.min()
+        assert len(train) in (35, 42, 49)
+        np.testing.assert_allclose(
+            predict(train.values, 7, model), part.prediction, rtol=0, atol=1e-9
+        )
+        np.testing.assert_array_equal(h.loc[part.date, city], part.actual)
+    modified = h.copy()
+    modified.iloc[35:] += 10000
+    check = backtest(modified)[0]
+    first = stored.origin == stored.origin.min()
+    np.testing.assert_array_equal(stored.prediction[first], check.prediction[first])
+    for city, part in stored.groupby("city"):
+        scores = (part.prediction - part.actual).abs().groupby(part.model).mean()
+        assert part[part.selected].model.unique().tolist() == [scores.idxmin()]
+
+
+def test_forecast_horizons(db):
+    daily, weekly, period = [
+        pd.read_parquet(OUT / f"forecast_{k}.parquet")
+        for k in ["daily", "weekly", "period"]
+    ]
+    for size, frame in [(1, daily), (7, weekly), (28, period)]:
+        assert len(frame) == 5 * 28 // size
+        assert not frame.duplicated(["date", "city"]).any()
+        assert frame.date.min() == pd.Timestamp("2026-11-23")
+        assert frame.end.max() == pd.Timestamp("2026-12-20")
+        assert ((frame.end - frame.date).dt.days == size - 1).all()
+        for name in ["orders", "cm", "paid_orders", "paid_cm"]:
+            assert (frame[name + "_low95"] <= frame[name + "_low80"]).all()
+            assert (frame[name + "_low80"] <= frame[name]).all()
+            assert (frame[name] <= frame[name + "_high80"]).all()
+            assert (frame[name + "_high80"] <= frame[name + "_high95"]).all()
+            total = frame[frame.city != "Network"].groupby("date")[name].sum()
+            np.testing.assert_allclose(total, frame.loc[frame.city == "Network", name])
+            np.testing.assert_allclose(
+                frame.groupby("city")[name].sum(), daily.groupby("city")[name].sum()
+            )
+    for city, sub in period[period.city != "Network"].groupby("city"):
+        for regime, field, cm in [
+            ("Observed", "orders", "cm"),
+            ("control", "paid_orders", "paid_cm"),
+        ]:
+            v = db.execute(
+                "select variable_per_order from breakeven where city=? and regime=?",
+                [city, regime],
+            ).fetchone()[0]
+            assert sub[cm].item() == pytest.approx(sub[field].item() * v - 112 * 2300)
