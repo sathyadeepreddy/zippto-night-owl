@@ -1,6 +1,7 @@
 from dataclasses import replace
 
 import pytest
+from streamlit.testing.v1 import AppTest
 from app.assistant import ask, STARTERS
 from app.ledger import Scope, metrics, query, snapshot, official, frame
 
@@ -115,5 +116,96 @@ def test_unsupported():
         "forecast next year",
         "orders week 19",
     ]:
+        with pytest.raises(ValueError):
+            ask(prompt)
+
+
+def app():
+    t = AppTest.from_file("app/dashboard.py", default_timeout=20).run()
+    assert not t.exception
+    return t
+
+
+def test_pages():
+    t = app()
+    for page in t.sidebar.radio[0].options:
+        t.sidebar.radio[0].set_value(page).run()
+        assert not t.exception, page
+        assert t.title[0].value == page
+        if page == "Experiment & halo":
+            for window in ("W5–W8", "W8"):
+                t.main.radio[0].set_value(window).run()
+                assert not t.exception
+        if page == "4-week forecast":
+            t.main.radio[0].set_value("Daily").run()
+            assert not t.exception
+        if page == "Audit & answers":
+            t.button(key="run12").click().run()
+            assert not t.exception and len(t.session_state["result12"]) == 2
+            t.main.radio[0].set_value("Cleaning checks").run()
+            assert not t.exception
+        if page == "Ask the data":
+            t.button(key="chip0").click().run()
+            assert (
+                not t.exception and "Hyderabad" in t.session_state["history"][0][1][0]
+            )
+
+
+def test_filters():
+    t = app()
+
+    def html():
+        assert not t.exception
+        return " ".join(x.proto.body for x in t.get("html"))
+
+    assert "173,726" in html()
+    t.selectbox(key="band").set_value("Night 00–04").run()
+    assert all(v in html() for v in ("29,343", "−₹21.52", "80.31%"))
+    t.multiselect(key="cities").select("Bengaluru")
+    t.selectbox(key="arm").set_value("free_delivery").run()
+    assert "5,339" in html() and "−₹12.72" in html()
+    t.sidebar.radio[0].set_value("City & store economics").run()
+    assert not t.exception
+    t.slider[0].set_range(1, 8).run()
+    assert not t.exception
+    t.sidebar.button[1].click().run()
+    assert t.slider[0].value == (9, 16) and not t.exception
+
+
+@pytest.mark.parametrize(
+    "prompt,expected",
+    [
+        ("Night lift in week 8", "-0.03%"),
+        ("Network break even", "48"),
+        ("What is the total night loss?", "−₹631,513.43"),
+        ("Night orders by weekday", "4,308"),
+        ("Night orders by hour", "12,281"),
+        ("Which store-night was best?", "₹1,580.29"),
+        ("4-week forecast", "14,141"),
+    ],
+)
+def test_dimensions(prompt, expected):
+    assert expected in ask(prompt)[0]
+
+
+def test_multiscope():
+    s = Scope(("Mumbai", "Gurugram"), "Night 00–04", (10, 13))
+    assert metrics(s).store_cost.item() == pytest.approx(8 * 28 * 2300)
+    hours = sum(
+        metrics(replace(s, band=f"{h:02}–{h+1:02}")).store_cost.item() for h in range(4)
+    )
+    assert hours == pytest.approx(metrics(s).store_cost.item())
+    assert metrics(replace(s, weeks=(1, 8))).orders.item() == 0
+    assert metrics(replace(s, weeks=(1, 8))).contribution.item() == 0
+
+
+def test_cap_and_fallback():
+    assert len(ask("Best store-night")[3]) == 100
+    assert len(query("SELECT * FROM orders", 3)) == 3
+    for prompt in (
+        "weekly orders by city",
+        "orders by category",
+        "What is the temperature?",
+    ):
         with pytest.raises(ValueError):
             ask(prompt)

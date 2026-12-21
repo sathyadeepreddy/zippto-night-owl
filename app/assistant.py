@@ -136,7 +136,7 @@ def slots(t, scope):
         changes["daytype"] = "Weekday"
     if "night" in t:
         changes["band"] = "Night 00–04"
-    if re.search(r"\bday(time)?\b", t):
+    if re.search(r"\bday(time)?\b", t.replace("day of week", "")):
         changes["band"] = "Day 04–24"
     if "core day" in t:
         changes["band"] = "Core day 06–22"
@@ -145,7 +145,7 @@ def slots(t, scope):
     if "midnight" in t:
         changes["band"] = "00–01"
     hr = re.search(r"\b0?([0-3])(?::00)?\s*(?:am|[-–]0?[1-4])\b", t)
-    if hr and "00–04" not in t and "00-04" not in t:
+    if hr and not m and "00–04" not in t and "00-04" not in t:
         changes["band"] = f"{int(hr[1]):02d}–{int(hr[1])+1:02d}"
     free = "free" in t
     paid = "control" in t or "paid" in t
@@ -160,7 +160,10 @@ def plan(prompt, scope, adapter=None):
     t = prompt.strip().lower()
     if (
         not t
-        or "next year" in t
+        or re.search(
+            r"\b(delhi|pune|chennai|kolkata|london|yesterday|next year|age|category|gender|rider|distance|cancel\w*|sunday|monday|tuesday|wednesday|thursday|friday|saturday|product\w*|tips?|sku|lifetime|retention|tax|weather)\b",
+            t,
+        )
         or len(t) > 240
         or BLOCK.search(t)
         or "://" in t
@@ -178,15 +181,22 @@ def plan(prompt, scope, adapter=None):
         key = "duplicates" if "duplicat" in t else "utc_rows"
         return f"SELECT {key} FROM audit", key, "", "Raw events · 16 weeks"
     if "forecast" in t or "predict demand" in t:
-        name = "weekly" if "week" in t else "daily" if "daily" in t else "period"
+        name = (
+            "weekly"
+            if "weekly" in t or "by week" in t
+            else "daily" if "daily" in t else "period"
+        )
         cut = pop if s.cities or "cit" in t else "city = 'Network'"
+        prefix = "paid_" if "paid" in t else ""
         return (
-            f"""SELECT city, date, orders, orders_low95, orders_high95, cm, paid_cm
+            f"""SELECT city, date, {prefix}orders AS orders, {prefix}orders_low95 AS orders_low95, {prefix}orders_high95 AS orders_high95, cm, paid_cm
 FROM 'data/processed/forecast_{name}.parquet' WHERE {cut}
 ORDER BY date,orders DESC""",
             "orders",
             "city",
-            "23 Nov – 20 Dec · modeled current mix, base CM",
+            "23 Nov – 20 Dec · modeled "
+            + ("paid" if prefix else "current mix")
+            + ", base CM",
         )
     if re.search("break.?even", t):
         regime = {
@@ -194,6 +204,15 @@ ORDER BY date,orders DESC""",
             "free_delivery": "free_delivery",
             "control": "control",
         }[s.arm]
+        if not s.cities and "cit" not in t:
+            arm = "" if s.arm == "All" else f"AND arm='{s.arm}'"
+            return (
+                f"""SELECT ceil(2300/avg(variable_cm)) AS minimum_orders,
+                avg(variable_cm) AS variable_per_order FROM orders WHERE night {arm}""",
+                "minimum_orders",
+                "",
+                f"Network · launch · {regime} · base CM · trips per store-night",
+            )
         return (
             f"""SELECT city,minimum_orders,trips_per_night,variable_per_order
 FROM breakeven WHERE {pop} AND regime='{regime}' ORDER BY minimum_orders DESC""",
@@ -201,20 +220,35 @@ FROM breakeven WHERE {pop} AND regime='{regime}' ORDER BY minimum_orders DESC"""
             "city",
             f"Launch · {regime} · base CM · trips per store-night",
         )
-    if ("lift" in t and re.search("margin|aov|conversion|gmv", t)) or re.search(
-        r"\b(delhi|pune|chennai|kolkata|london|yesterday|next year|age|category|gender|rider|distance|cancel|sunday|monday)\b",
-        t,
+    if ("lift" in t and re.search("margin|aov|conversion|gmv|daytime", t)) or (
+        "halo" in t and re.search("margin|gmv|cm|aov", t)
     ):
         raise ValueError(HELP)
-    if "lift" in t or "novelty" in t or "decay" in t or "orders per assigned" in t:
-        week = "week" in t or "decay" in t or "novelty" in t
+    if "conversion" in t:
+        raise ValueError(HELP)
+    if (
+        "lift" in t
+        or "novelty" in t
+        or "decay" in t
+        or "orders per assigned" in t
+        or "frequency" in t
+    ):
+        if "by city" in t or "by store" in t or s.store:
+            raise ValueError(HELP)
+        specific = re.search(r"\b(?:w|week)\s*(\d+)", t)
+        a, b = s.weeks if specific else (1, 8)
+        if a >= 9:
+            a, b = a - 8, b - 8
+        if b > 8:
+            raise ValueError(HELP)
+        week = bool(specific) or "week" in t or "decay" in t or "novelty" in t
         period = "wk" if week else "0"
         return (
             f"""WITH rates AS (
  SELECT {period} AS w, arm, count(*)/assigned AS frequency
  FROM orders JOIN (SELECT arm,count(*) AS assigned FROM users
  WHERE {pop} GROUP BY arm) USING (arm)
- WHERE night AND {pop} GROUP BY 1,arm,assigned
+ WHERE night AND wk BETWEEN {a} AND {b} AND {pop} GROUP BY 1,arm,assigned
 )
 SELECT w AS launch_week, max(frequency) FILTER(arm='control') AS paid_user,
  max(frequency) FILTER(arm='free_delivery') AS free_user,
@@ -222,7 +256,7 @@ SELECT w AS launch_week, max(frequency) FILTER(arm='control') AS paid_user,
 FROM rates GROUP BY w ORDER BY w""",
             "lift_pct",
             "launch_week" if week else "",
-            label + " · night frequency · both arms · launch weeks 1–8",
+            label + f" · night frequency · both arms · launch weeks {a}–{b}",
         )
     if "halo" in t or (
         "daytime" in t and ("before" in t or "per user" in t or "change" in t)
@@ -241,10 +275,14 @@ FROM people GROUP BY arm ORDER BY arm""",
             "",
             label + " · daytime trips · 8 weeks before and after · both arms",
         )
+    if "by day of week" in t:
+        t = t.replace("by day of week", "by dayname")
     dim = ""
     for k, pattern in [
         ("store-night", "store[- ]night"),
-        ("weekday", "by weekday|weekday.*weekend|weekend.*weekday"),
+        ("dayname", "by dayname"),
+        ("dayname", "by weekday"),
+        ("weekday", "weekday.*weekend|weekend.*weekday"),
         ("period", "night.*(?:vs|versus|and).*day|day.*(?:vs|versus|and).*night"),
         ("hour", "by hour|hourly|which hour|each hour"),
         ("week", "by week|weekly|which week|each week"),
@@ -258,6 +296,22 @@ FROM people GROUP BY arm ORDER BY arm""",
         if re.search(pattern, t):
             dim = k
             break
+    if (
+        dim
+        and re.search(r"\bby (city|store|hour|arm|week)\b", t)
+        and sum(
+            bool(re.search(pattern, t))
+            for pattern in [
+                r"\bby city\b",
+                r"\bby store\b",
+                r"weekly|by week\b",
+                r"hourly|by hour",
+                r"by arm",
+            ]
+        )
+        > 1
+    ):
+        raise ValueError(HELP)
     if dim == "period":
         s = replace(s, band="All hours")
     if dim == "group":
@@ -265,10 +319,22 @@ FROM people GROUP BY arm ORDER BY arm""",
     metric = next(
         (k for k, rule in RULES if re.search(rule, t)), None
     ) or optional_intent(prompt, adapter)
+    if not metric and dim == "store-night" and re.search("worst|best", t):
+        metric = "contribution"
     if not metric or re.search(
         r"\b(average delivery time|how long|time taken|average time|late orders)\b", t
     ):
         raise ValueError(HELP)
+    if (
+        metric == "orders"
+        and dim == "store-night"
+        and not re.search(r"orders|volume|demand|deliveries|trips", t)
+    ):
+        metric = "contribution"
+    if "full refund" in t:
+        s = replace(s, basis="Full refund")
+    if "refund before" in t:
+        s = replace(s, basis="Refund before 22%")
     if "total margin" in t:
         metric = "contribution"
     low = bool(
@@ -279,10 +345,17 @@ FROM people GROUP BY arm ORDER BY arm""",
     )
     if dim == "store-night":
         s = replace(s, band="Night 00–04")
+    alias = {
+        "dayname": "weekday",
+        "group": "experiment_arm",
+        "store": "store_id",
+        "weekday": "day_type",
+        "period": "day_or_night",
+    }.get(dim, dim)
     extra = (
         "store_id,service_date, "
         if dim == "store-night"
-        else "slice_key, " if dim else ""
+        else f"slice_key AS {alias}, " if dim else ""
     )
     sql = f"""SELECT {extra}{metric} FROM (
 {metrics_sql(s,dim)}
@@ -290,7 +363,7 @@ FROM people GROUP BY arm ORDER BY arm""",
     return (
         sql,
         metric,
-        "store_id" if dim == "store-night" else "slice_key" if dim else "",
+        "store_id" if dim == "store-night" else alias if dim else "",
         s.label(),
     )
 
@@ -313,13 +386,17 @@ def ask(prompt, scope=Scope(), adapter=None):
             }.get(key, key),
         )
         first = str(row[group]) if group else ""
-        if group == "launch_week":
+        if group in ("launch_week", "week"):
             first = f"W{int(row[group])}"
+        if group == "hour":
+            first = f"{int(row[group]):02d}:00 IST"
         if "service_date" in row:
             first += " · " + str(row.service_date)[:10]
         if "date" in row:
             first += " · " + str(row.date)[:10]
         answer = f"{first+' · ' if first else ''}{label}  {formatted(key,row[key])}"
+        if key == "lift_pct" and group == "launch_week" and len(df) == 8:
+            answer = f"Weekly night order lift moved from {row[key]:+.2f}% in W1 to {df.iloc[-1][key]:+.2f}% in W8."
         if len(df) > 1:
             answer += (
                 "  ·  Full comparison below."

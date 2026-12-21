@@ -29,6 +29,7 @@ DIMS = {
     "period": "period",
     "group": "arm",
     "weekday": "if(isodow(service_date)>5,'Weekend','Weekday')",
+    "dayname": "dayname(service_date)",
     "store-night": "store_id,service_date",
 }
 
