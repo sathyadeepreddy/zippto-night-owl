@@ -3,7 +3,12 @@
 **The midnight shift lost ₹631,513.43 in eight weeks.** A delivery earned ₹48.71 before the store charge. Each store averaged 32.75 orders a night. At the observed mix it needs 48 to cover ₹2,300. Gurugram and Hyderabad accounted for 83.81% of the loss.
 
 Punnam Satyadeep Reddy · India AI Open · Data Analyst (Gen AI) · v1.1
-Phase 1 covers cleaning, unit economics and the 12 official questions. The experiment readout and dashboard are pending.
+
+Phase 2 covers the fee experiment, daytime demand and four-week forecast. The dashboard is scheduled for Phase 3.
+
+**Keep the ₹25 fee.** Waiving it raised night frequency by 14.85% but reduced eight-week variable contribution by ₹12.48 per assigned customer at night and ₹7.47 across all hours. A paid Bengaluru pilot is worth testing. The paid scenario still loses money across all four cities.
+
+[Fee experiment and daytime effects](docs/experiment.md) · [Demand forecast](docs/forecast.md) · [Statistical tables and intervals](docs/estimates.md)
 
 [Answer table and SQL](docs/answers.md) · [Audit](docs/audit.md) · [Cost ledger](docs/economics.md) · [Executed notebook](notebooks/zippto_night_owl_analysis.ipynb) · [AI judgment](docs/ai_judgment_log.md)
 
@@ -43,6 +48,8 @@ Extract the organiser’s nine files directly into `data/raw/`. Keep their origi
 
 ```bash
 python src/clean_and_build.py
+python src/experiment_and_bonus.py
+python src/render_tables.py
 python -m pytest -q
 python src/run_notebook.py
 ```
@@ -57,9 +64,14 @@ The tests require the original local inputs. They compare all 12 SQL answers wit
 | [sql/01_clean.sql](sql/01_clean.sql) | Deduplicate events, attach refunds and freeze the store charge |
 | [sql/02_answers_12.sql](sql/02_answers_12.sql) | Twelve standalone queries against the built catalog |
 | [sql/03_unit_economics.sql](sql/03_unit_economics.sql) | Launch ledger across ten grains and fee-specific break-even estimates |
+| [sql/04_experiment.sql](sql/04_experiment.sql) | Full assignment panel, including customer-weeks without orders |
+| [sql/05_halo_and_backtest_checks.sql](sql/05_halo_and_backtest_checks.sql) | Independent day changes and city demand series |
+| [src/experiment_and_bonus.py](src/experiment_and_bonus.py) | Customer estimates, 10,000 bootstrap draws, trend and subgroup tests |
+| [src/forecast.py](src/forecast.py) | Rolling forecast comparison and margin scenarios |
+| [src/render_tables.py](src/render_tables.py) | Rebuild the detailed statistical tables |
 | [data/processed](data/processed) | DuckDB, Parquet and JSON. A project-specific buyer number joins trips and assignments. Original customer, order and rider IDs are omitted. |
 | [tests/test_reconciliation.py](tests/test_reconciliation.py) | Independent calculations, clock cutoffs, refund links and cost conservation |
-| [reports/figures](reports/figures) | Four charts generated from the notebook |
+| [reports/figures](reports/figures) | Ten charts generated from the notebook |
 | [app](app) | Reserved for the Phase 3 Streamlit entry point |
 
 Direct SQL users can run 01 then 03 in a writable DuckDB database from the root and execute 02. The Python build adds schema checks and the JSON export. Use read-only connections for the published catalog.

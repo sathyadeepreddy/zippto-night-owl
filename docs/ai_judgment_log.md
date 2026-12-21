@@ -11,3 +11,10 @@ AI assisted with the draft pipeline, SQL, tests, notebook and wording. The check
 | Execution | The notebook kernel could not open a network socket in the build environment. | The runner executes each cell in order in a fresh IPython process, captures rich output and validates the notebook. The final cell reruns the 12 queries against the snapshot. |
 
 These checks establish agreement between implementations under the documented assumptions. They do not establish the organiser’s private answer key or the causal effect of launching the service.
+
+## Phase 2 checks
+
+- The order lift displays as 14.855% at three decimals. Rounding that display again changes the hundredths digit. The unrounded count ratio gives 14.8549978189…%, so the two-decimal answer is 14.85%.
+- A two-term bridge using just incremental trips and lost fees missed ₹3,745.99 under the base formula. The fee-exclusive contribution per order differs between arms. Including this mix term reconciles the bridge to the direct customer-level estimate. The test checks all three bases.
+- The first halo reconciliation test requested the internal all_hours name instead of the SQL result variable_per_user. The corrected test compares both arms against the actual output. The calculation itself did not change.
+- The joint pre-period check and linear slope test gave different signals. Both appear in the experiment note. The preferred estimate uses assignment and the post-period outcome. A regression using only baseline controls checks the sensitivity.
