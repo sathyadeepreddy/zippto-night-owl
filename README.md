@@ -10,7 +10,7 @@ Punnam Satyadeep Reddy · India AI Open · Data Analyst (Gen AI) · v1.1
 
 [Fee experiment and daytime effects](docs/experiment.md) · [Demand forecast](docs/forecast.md) · [Statistical tables and intervals](docs/estimates.md)
 
-[Answer table and SQL](docs/answers.md) · [Audit](docs/audit.md) · [Cost ledger](docs/economics.md) · [Executed notebook](notebooks/zippto_night_owl_analysis.ipynb) · [AI judgment](docs/ai_judgment_log.md)
+[Answer table and SQL](docs/answers.md) · [Data dictionary](docs/data_dictionary.md) · [Audit](docs/audit.md) · [Cost ledger](docs/economics.md) · [Executed notebook](notebooks/zippto_night_owl_analysis.ipynb) · [AI judgment](docs/ai_judgment_log.md)
 
 ![Actual orders and break-even by city](reports/figures/04_breakeven.png)
 
