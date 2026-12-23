@@ -67,7 +67,7 @@ def experiment():
     lift = (o["trips"] if period == "8 weeks" else pack["frequency"])["lift"]
     call(
         f"{lift:+.2f}% order lift   ·   {money(r['impact'])} contribution change",
-        "Waived fees apply to expected control trips. Extra orders earn the control goods margin less delivery costs. Mix captures the remaining basket and discount difference.",
+        "Waived fees apply to expected paid-arm trips. Extra trips are valued at the free-delivery group’s average contribution per trip before fixed staffing. Basket mix captures the remaining difference.",
     )
     bridge(
         ["Waived fees", "Extra orders", "Basket mix"],

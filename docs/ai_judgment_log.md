@@ -38,3 +38,7 @@ The Community Cloud environment selected Python 3.14.11. The initial deployment 
 A repeat run differed by ₹0.00000001 on the midnight-hour allocation. Summing exact fractions of ₹2,300 by store-night size confirmed ₹860,804.01272820 to eight decimals. The economics view now accumulates decimal shares before rounding. The strict comparison remains in place.
 
 The first report test looked for a negative number where the memo expressed a decrease in words. The memo now gives signed per-user effects. The report suite checks the published SQL, all twelve answer rows, scenario amounts, PDF links and the identical memo on page two.
+
+## 23 December 2026 · Waiver bridge
+
+The dashboard caption attributed extra trips to the control group’s margin. I checked the calculation in `src/experiment_and_bonus.py` against the breakdown in `docs/experiment.md`. The control trip rate estimates how many trips would have paid ₹25. The extra trips occurred under free delivery, so the bridge values them at that group’s average variable contribution per trip. I corrected the caption shared by all three windows. The calculation and reported amounts are unchanged.
