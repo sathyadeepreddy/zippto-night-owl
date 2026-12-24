@@ -1,6 +1,9 @@
 from dataclasses import replace
+from pathlib import Path
+import re
 
 import pytest
+from pyarrow.parquet import read_schema
 from streamlit.testing.v1 import AppTest
 from app.assistant import ask, STARTERS
 from app.ledger import Scope, metrics, query, snapshot, official, frame
@@ -209,3 +212,37 @@ def test_cap_and_fallback():
     ):
         with pytest.raises(ValueError):
             ask(prompt)
+
+
+def test_processed_dictionary_covers_parquet_schemas():
+    root = Path(__file__).resolve().parents[1]
+    dictionary = (root / "docs/data_dictionary.md").read_text(encoding="utf8")
+    groups = [
+        (("deliveries",), "### `deliveries.parquet`", "### `users.parquet`"),
+        (("users",), "### `users.parquet`", "### `store_nights.parquet`"),
+        (("store_nights",), "### `store_nights.parquet`", "### Derived measures"),
+        (("weekly_experiment", "halo_summary"), "## Experiment estimates", "## Night demand forecasts"),
+        (("forecast_backtest",), "## Night demand forecasts", "### Outlook"),
+        (("forecast_daily", "forecast_weekly", "forecast_period"), "### Outlook", None),
+    ]
+    processed = root / "data/processed"
+    checked = set()
+    for names, start, end in groups:
+        section = dictionary.split(start, 1)[1]
+        if end:
+            section = section.split(end, 1)[0]
+        documented = set(re.findall(r"`([a-zA-Z_][a-zA-Z0-9_]*)`", section))
+        for name in names:
+            path = processed / f"{name}.parquet"
+            checked.add(path)
+            missing = set(read_schema(path).names) - documented
+            assert not missing, f"{name}: undocumented columns {sorted(missing)}"
+    assert checked == set(processed.glob("*.parquet"))
+
+
+@pytest.mark.parametrize("comment", ["-- review note", "/* review note */"])
+def test_comment_markers_rejected(comment):
+    with pytest.raises(ValueError):
+        ask(f"Night orders {comment}")
+    with pytest.raises(ValueError):
+        query(f"SELECT 1 {comment}")
