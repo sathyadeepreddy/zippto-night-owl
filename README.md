@@ -47,7 +47,17 @@ The PDF builder uses the published data, the answer table, the SQL source and fo
 
 ## Verification
 
-The release passed 87 tests, including 42 reconciliation checks, 41 dashboard checks and four report checks. Run `python -m pytest tests/test_dashboard.py tests/test_reports.py -q` without the original data. The full suite uses the local v1.1 inputs below.
+From the repository root with the Python 3.12 environment above, verify the public checkout without the original data:
+
+```bash
+python -m pytest tests/test_dashboard.py tests/test_reports.py -q
+```
+
+On 25 December 2026:
+
+- Clean-repository dashboard and report tests above: **48/48 passed** (44 dashboard, four report).
+- Additional non-raw checks in `tests/test_reconciliation.py`: **10/10 passed** (calendar and slices, calendar spine, documented queries, processed schema, panel join, arm and weekly metrics, halo and bridge, forecast origins and fit, forecast horizons, and interval and late windows).
+- Raw-data tests: 32 remaining reconciliation cases were not run because the local v1.1 inputs below were unavailable. The earlier release passed 87 tests; the full current suite was not rerun today.
 
 ## Explore the dashboard
 

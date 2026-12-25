@@ -588,11 +588,24 @@ def test_origins_and_fit(db):
             predict(train.values, 7, model), part.prediction, rtol=0, atol=1e-9
         )
         np.testing.assert_array_equal(h.loc[part.date, city], part.actual)
+    baseline = backtest(h)[0]
+    keys = ["city", "model", "origin", "date"]
+    pd.testing.assert_frame_equal(stored[keys], baseline[keys], check_dtype=False)
+    np.testing.assert_allclose(
+        baseline.prediction, stored.prediction, rtol=0, atol=1e-9
+    )
     modified = h.copy()
     modified.iloc[35:] += 10000
     check = backtest(modified)[0]
+    pd.testing.assert_frame_equal(stored[keys], check[keys], check_dtype=False)
     first = stored.origin == stored.origin.min()
-    np.testing.assert_array_equal(stored.prediction[first], check.prediction[first])
+    np.testing.assert_array_equal(baseline.actual[first] + 10000, check.actual[first])
+    # Archived forecasts may differ by floating-point roundoff across runtimes.
+    np.testing.assert_allclose(
+        check.prediction[first], stored.prediction[first], rtol=0, atol=1e-9
+    )
+    # Within one runtime, the leakage check remains exact.
+    np.testing.assert_array_equal(baseline.prediction[first], check.prediction[first])
     for city, part in stored.groupby("city"):
         scores = (part.prediction - part.actual).abs().groupby(part.model).mean()
         assert part[part.selected].model.unique().tolist() == [scores.idxmin()]

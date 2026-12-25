@@ -42,3 +42,9 @@ The first report test looked for a negative number where the memo expressed a de
 ## 23 December 2026 · Waiver bridge
 
 The dashboard caption attributed extra trips to the control group’s margin. I checked the calculation in `src/experiment_and_bonus.py` against the breakdown in `docs/experiment.md`. The control trip rate estimates how many trips would have paid ₹25. The extra trips occurred under free delivery, so the bridge values them at that group’s average variable contribution per trip. I corrected the caption shared by all three windows. The calculation and reported amounts are unchanged.
+
+## 25 December 2026 · Forecast leakage check
+
+The first-fold leakage test compared freshly computed predictions against predictions archived in `data/processed/forecast_backtest.parquet` and failed on a bitwise equality check. In a clean Python 3.12 checkout, the largest absolute difference in the `prediction` column (orders) was 1.9895196601282805e-13 over all 336 rows, and 1.1368683772161603e-13 over the 112 first-fold rows after perturbing future observations. This is consistent with floating-point rounding in the ridge solver across numerical runtimes; the precise library-level cause was not established.
+
+The test keeps the committed baseline comparison for both the full backtest and the perturbed first fold, with explicit absolute tolerance 1e-9 orders and zero relative tolerance, matching the existing per-model reproduction check. It checks matching city, model, origin and date keys. As a separate leakage check, adding 10,000 orders to each held-out observation changed the actuals by exactly 10,000 but left first-fold predictions exactly identical between the two fresh runs (maximum difference 0). No forecast code, data, report values or analytical conclusions changed.
