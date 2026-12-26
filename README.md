@@ -2,15 +2,17 @@
 
 **The midnight shift lost ₹631,513.43 in eight weeks.** A delivery earned ₹48.71 before the store charge. Each store averaged 32.75 orders a night. At the observed mix it needs 48 to cover ₹2,300. Gurugram and Hyderabad accounted for 83.81% of the loss.
 
-Punnam Satyadeep Reddy · India AI Open · Data Analyst (Gen AI) · v1.1
+Punnam Sathyadeep Reddy · India AI Open · Data Analyst (Gen AI) · v1.1
 
-**[Live dashboard](https://zippto-night-owl-axfyjate6limkmrc3cee7j.streamlit.app/)** · **[One-page CFO memo](https://github.com/sathyadeepreddy/zippto-night-owl/blob/main/reports/cfo_memo_1page.pdf)** · **[Full report](https://github.com/sathyadeepreddy/zippto-night-owl/blob/main/reports/zippto_night_owl_report.pdf)**
+**[Live dashboard](https://zippto-night-owl-axfyjate6limkmrc3cee7j.streamlit.app/)** · **[One-page CFO memo](https://github.com/sathyadeepreddy/zippto-night-owl/blob/main/reports/cfo_memo_1page.pdf)** · **[14-page report](https://github.com/sathyadeepreddy/zippto-night-owl/blob/main/reports/zippto_night_owl_report.pdf)**
 
 **Keep the ₹25 fee.** Waiving it raised night frequency by 14.85% but reduced eight-week variable contribution by ₹12.48 per assigned customer at night and ₹7.47 across all hours. A paid Bengaluru pilot is worth testing. The network still loses ₹214,831 over four weeks in the paid scenario. Bengaluru alone has a positive point estimate, +₹29,328, with a 95% range of −₹3,600 to +₹62,256.
 
 [Fee experiment and daytime effects](docs/experiment.md) · [Demand forecast](docs/forecast.md) · [Statistical tables and intervals](docs/estimates.md)
 
-[Answer table and SQL](docs/answers.md) · [Data dictionary](docs/data_dictionary.md) · [Audit](docs/audit.md) · [Cost ledger](docs/economics.md) · [Executed notebook](notebooks/zippto_night_owl_analysis.ipynb) · [AI judgment](docs/ai_judgment_log.md)
+[Answer table and SQL](docs/answers.md) · [Data dictionary](docs/data_dictionary.md) · [Audit](docs/audit.md) · [Cost ledger](docs/economics.md) · [Executed notebook](notebooks/zippto_night_owl_analysis.ipynb)
+
+The [AI judgment log](docs/ai_judgment_log.md) explains how checking event IDs caught 2,569 duplicates that the first AI-assisted check missed.
 
 ![Actual orders and break-even by city](reports/figures/04_breakeven.png)
 
@@ -53,11 +55,7 @@ From the repository root with the Python 3.12 environment above, verify the publ
 python -m pytest tests/test_dashboard.py tests/test_reports.py -q
 ```
 
-On 25 December 2026:
-
-- Clean-repository dashboard and report tests above: **48/48 passed** (44 dashboard, four report).
-- Additional non-raw checks in `tests/test_reconciliation.py`: **10/10 passed** (calendar and slices, calendar spine, documented queries, processed schema, panel join, arm and weekly metrics, halo and bridge, forecast origins and fit, forecast horizons, and interval and late windows).
-- Raw-data tests: 32 remaining reconciliation cases were not run because the local v1.1 inputs below were unavailable. The earlier release passed 87 tests; the full current suite was not rerun today.
+All 90 tests passed on 26 December 2026 using Python 3.12. The public checkout supports 48 dashboard and report tests plus 10 reconciliation checks. The remaining 32 require the original v1.1 inputs.
 
 ## Explore the dashboard
 

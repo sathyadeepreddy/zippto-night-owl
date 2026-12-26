@@ -24,7 +24,7 @@ DATE = datetime.fromisoformat(
         datetime.now(timezone(timedelta(hours=5, minutes=30))).date().isoformat(),
     )
 ).strftime("%d %b %Y")
-AUTHOR = "Punnam Satyadeep Reddy"
+AUTHOR = "Punnam Sathyadeep Reddy"
 for k, file in [("R", "DejaVuSans"), ("B", "DejaVuSans-Bold"), ("M", "DejaVuSansMono")]:
     fm.registerFont(
         TTFont(k, str(Path(matplotlib.get_data_path()) / "fonts/ttf" / (file + ".ttf")))
@@ -1266,6 +1266,7 @@ def build(name, pages):
         + ("CFO decision memo" if name == MEMO else "Night delivery economics")
     )
     pdf.setAuthor(AUTHOR)
+    pdf.setCreator("Zippto Night Owl")
     for draw in pages:
         draw()
     pdf.save()
